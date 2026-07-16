@@ -1,0 +1,4 @@
+/* Profile component styles */
+.profile-input-focus {
+  transition: border-color 0.2s ease;
+}

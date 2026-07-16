@@ -1,0 +1,111 @@
+<div class="flex flex-col gap-6">
+  <!-- Top Section -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Income Management</h2>
+      <p class="text-slate-500 dark:text-slate-400 text-sm">Add and monitor your personal cash inflows</p>
+    </div>
+    <button (click)="toggleForm()" class="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl transition-all shadow-md">
+      <mat-icon>{{ showForm ? 'close' : 'add' }}</mat-icon>
+      {{ showForm ? 'Close Form' : 'Add Income' }}
+    </button>
+  </div>
+
+  <!-- Income Add / Edit Form -->
+  <div *ngIf="showForm" class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200">
+    <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6">{{ editingId ? 'Edit Income Details' : 'Add New Cash Inflow' }}</h3>
+    
+    <form [formGroup]="incomeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Source Name</label>
+        <input type="text" formControlName="source" placeholder="e.g. Acme Corp Salary"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Amount ($)</label>
+        <input type="number" formControlName="amount" placeholder="e.g. 5000"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Date Received</label>
+        <input type="date" formControlName="date"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Category</label>
+        <select formControlName="category"
+                class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Description</label>
+        <textarea formControlName="description" placeholder="Optional notes about this transaction..." rows="3"
+                  class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none"></textarea>
+      </div>
+
+      <div class="md:col-span-2 flex justify-end gap-3 mt-4">
+        <button type="button" (click)="toggleForm()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all">Cancel</button>
+        <button type="submit" [disabled]="incomeForm.invalid" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold rounded-xl transition-all shadow-md">
+          {{ editingId ? 'Update Entry' : 'Save Entry' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center h-48">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-500 mb-2"></div>
+    <p class="text-slate-400 text-sm">Fetching cash inflows...</p>
+  </div>
+
+  <!-- Inflows History Table -->
+  <div *ngIf="!loading" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200 overflow-hidden">
+    <div class="p-6 border-b border-slate-100 dark:border-slate-700/60">
+      <h3 class="text-slate-800 dark:text-white font-bold text-base">Inflows History</h3>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-700/60">
+            <th class="p-4 pl-6">Date</th>
+            <th class="p-4">Source</th>
+            <th class="p-4">Category</th>
+            <th class="p-4">Description</th>
+            <th class="p-4 text-right">Amount</th>
+            <th class="p-4 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm text-slate-600 dark:text-slate-300">
+          <tr *ngFor="let item of incomeList" class="hover:bg-slate-50 dark:hover:bg-slate-700/20 transition-colors">
+            <td class="p-4 pl-6">{{ item.date }}</td>
+            <td class="p-4 font-semibold text-slate-800 dark:text-white">{{ item.source }}</td>
+            <td class="p-4">
+              <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 rounded-lg text-xs font-medium">{{ item.category }}</span>
+            </td>
+            <td class="p-4 max-w-xs truncate">{{ item.description || '-' }}</td>
+            <td class="p-4 text-right font-bold text-emerald-500">+${{ item.amount | number:'1.2-2' }}</td>
+            <td class="p-4 text-center">
+              <div class="inline-flex items-center gap-2">
+                <button (click)="editIncome(item)" class="p-1.5 text-slate-400 hover:text-emerald-500 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                  <mat-icon class="scale-90">edit</mat-icon>
+                </button>
+                <button (click)="deleteIncome(item.id)" class="p-1.5 text-slate-400 hover:text-red-500 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                  <mat-icon class="scale-90">delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="incomeList.length === 0">
+            <td colspan="6" class="p-8 text-center text-slate-400">No income entries found. Click "Add Income" to create one.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

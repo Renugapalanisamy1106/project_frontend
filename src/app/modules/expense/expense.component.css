@@ -1,0 +1,8 @@
+/* Expense component styles */
+.expense-table-row {
+  transition: background-color 0.2s ease;
+}
+
+.expense-chart-container {
+  min-height: 250px;
+}

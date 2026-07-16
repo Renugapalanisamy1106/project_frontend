@@ -1,0 +1,113 @@
+<div *ngIf="loading" class="flex flex-col items-center justify-center h-96">
+  <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500 mb-4"></div>
+  <p class="text-slate-500 font-semibold text-sm">Compiling financial metrics...</p>
+</div>
+
+<div *ngIf="!loading" class="space-y-8 animate-fade-in">
+  <!-- Greeting and Health Card -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-gradient-to-r from-slate-900 to-slate-800 text-white p-8 rounded-2xl shadow-xl flex flex-col justify-between relative overflow-hidden">
+      <!-- Glow decoration -->
+      <div class="absolute -right-20 -top-20 w-60 h-60 bg-emerald-500/10 rounded-full blur-3xl"></div>
+      
+      <div>
+        <h2 class="text-3xl font-extrabold tracking-tight">Dashboard Overview</h2>
+        <p class="text-slate-300 text-sm mt-2 font-medium">Welcome to your Personal Finance space. Here's a quick look at your current month's transactions, budget targets, and investments.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-700/50">
+        <div>
+          <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Monthly Inflow</p>
+          <p class="text-xl font-bold text-emerald-400 mt-1">${{ summary.monthlyIncome | number:'1.2-2' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Monthly Outflow</p>
+          <p class="text-xl font-bold text-red-400 mt-1">${{ summary.monthlyExpenses | number:'1.2-2' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Net Savings</p>
+          <p class="text-xl font-bold text-emerald-400 mt-1">${{ summary.savings | number:'1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Score Meter -->
+    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm flex flex-col items-center justify-center transition-all duration-200">
+      <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Financial Health Score</h3>
+      <div [class]="'w-32 h-32 rounded-full border-4 flex flex-col items-center justify-center ' + getHealthScoreColor(summary.financialHealthScore)">
+        <span class="text-3xl font-extrabold tracking-tight">{{ summary.financialHealthScore }}</span>
+        <span class="text-[10px] font-semibold uppercase tracking-widest mt-0.5">Index</span>
+      </div>
+      <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold text-center mt-4">
+        {{ summary.financialHealthScore >= 80 ? 'Excellent financial standing!' : summary.financialHealthScore >= 50 ? 'Moderate standing, track budgets!' : 'High risk, reduce expenses!' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Charts & Analytics -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200">
+      <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6 flex items-center gap-2">
+        <mat-icon class="text-emerald-500">analytics</mat-icon> Monthly Cash Flow Overview
+      </h3>
+      <div class="h-64 relative">
+        <canvas #chartCanvas></canvas>
+      </div>
+    </div>
+
+    <!-- Portfolio Card -->
+    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200 flex flex-col justify-between">
+      <div>
+        <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6 flex items-center gap-2">
+          <mat-icon class="text-emerald-500">trending_up</mat-icon> Investment Portfolio
+        </h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Total Portfolio Valuation</p>
+        <p class="text-4xl font-extrabold text-emerald-500 tracking-tight mt-2">${{ summary.investmentSummary | number:'1.2-2' }}</p>
+      </div>
+      <div class="mt-8 p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800/80">
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-slate-500 dark:text-slate-400">Asset Valuation status</span>
+          <span class="text-emerald-500 font-bold flex items-center gap-0.5"><mat-icon class="text-sm scale-75">arrow_upward</mat-icon> Active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Ledger Entries -->
+  <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200">
+    <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6 flex items-center gap-2">
+      <mat-icon class="text-emerald-500">receipt_long</mat-icon> Recent Transactions History
+    </h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-100 dark:border-slate-700/60 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase tracking-wider">
+            <th class="pb-3">Date</th>
+            <th class="pb-3">Description</th>
+            <th class="pb-3">Category</th>
+            <th class="pb-3">Type</th>
+            <th class="pb-3 text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm text-slate-600 dark:text-slate-300">
+          <tr *ngFor="let tx of summary.recentTransactions" class="hover:bg-slate-50 dark:hover:bg-slate-700/20 transition-colors">
+            <td class="py-4">{{ tx.date }}</td>
+            <td class="py-4 font-semibold text-slate-800 dark:text-white">{{ tx.description }}</td>
+            <td class="py-4"><span class="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-medium">{{ tx.category }}</span></td>
+            <td class="py-4">
+              <span [class]="'px-2 py-0.5 rounded-full text-xs font-bold ' + (tx.type === 'INCOME' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500')">
+                {{ tx.type }}
+              </span>
+            </td>
+            <td [class]="'py-4 text-right font-bold ' + (tx.type === 'INCOME' ? 'text-emerald-500' : 'text-red-500')">
+              {{ tx.type === 'INCOME' ? '+' : '-' }}${{ tx.amount | number:'1.2-2' }}
+            </td>
+          </tr>
+          <tr *ngIf="summary.recentTransactions.length === 0">
+            <td colspan="5" class="py-8 text-center text-slate-400">No transaction logs recorded yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

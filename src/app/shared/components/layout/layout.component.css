@@ -1,0 +1,7 @@
+.active-link {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+  color: #10b981 !important;
+  border-left: 4px solid #10b981;
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+}

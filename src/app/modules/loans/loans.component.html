@@ -1,0 +1,150 @@
+<div class="flex flex-col gap-6">
+  <!-- Top Section -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Loan Management</h2>
+      <p class="text-slate-500 dark:text-slate-400 text-sm">Simulate and track loan EMIs and outstanding balances</p>
+    </div>
+    <button (click)="toggleForm()" class="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl transition-all shadow-md">
+      <mat-icon>{{ showForm ? 'close' : 'calculate' }}</mat-icon>
+      {{ showForm ? 'Close Form' : 'Register Loan Account' }}
+    </button>
+  </div>
+
+  <!-- Loan Form -->
+  <div *ngIf="showForm" class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200">
+    <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6">{{ editingId ? 'Edit Loan Specifications' : 'Register Active Loan Account' }}</h3>
+    
+    <form [formGroup]="loanForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Loan Name / Description</label>
+        <input type="text" formControlName="loanName" placeholder="e.g. Federal Car Loan or Housing Mortgage"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Principal Amount ($)</label>
+        <input type="number" formControlName="principalAmount" placeholder="e.g. 25000"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Annual Interest Rate (%)</label>
+        <input type="number" step="0.01" formControlName="interestRate" placeholder="e.g. 5.5"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Tenure (Months)</label>
+        <input type="number" formControlName="tenureMonths" placeholder="e.g. 36"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Start Date</label>
+        <input type="date" formControlName="startDate"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-slate-600 dark:text-slate-300 text-sm font-semibold mb-2">Remaining Balance ($)</label>
+        <input type="number" formControlName="remainingBalance" placeholder="e.g. 18500"
+               class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-xl focus:border-emerald-500 outline-none">
+      </div>
+
+      <div class="md:col-span-2 flex justify-end gap-3 mt-4">
+        <button type="button" (click)="toggleForm()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all">Cancel</button>
+        <button type="submit" [disabled]="loanForm.invalid" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 text-slate-950 font-bold rounded-xl transition-all shadow-md">
+          {{ editingId ? 'Update Loan' : 'Register Loan' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loan Accounts & Simulator Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Active Loan Ledger -->
+    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-700/60">
+        <h3 class="text-slate-800 dark:text-white font-bold text-base">Registered Debt Trackers</h3>
+      </div>
+
+      <div *ngIf="loading" class="flex flex-col items-center justify-center h-48">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500 mb-2"></div>
+        <p class="text-slate-400 text-xs">Fetching loan accounts...</p>
+      </div>
+
+      <div *ngIf="!loading" class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-900/40 text-slate-400 dark:text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-700/60">
+              <th class="p-4 pl-6">Loan Profile</th>
+              <th class="p-4 text-right">Principal</th>
+              <th class="p-4 text-center">Interest</th>
+              <th class="p-4 text-center">Tenure (M)</th>
+              <th class="p-4 text-right">EMI Payout</th>
+              <th class="p-4 text-right">Outstanding</th>
+              <th class="p-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-sm text-slate-600 dark:text-slate-300">
+            <tr *ngFor="let item of loansList" class="hover:bg-slate-50 dark:hover:bg-slate-700/20 transition-colors">
+              <td class="p-4 pl-6 font-semibold text-slate-800 dark:text-white">{{ item.loanName }}</td>
+              <td class="p-4 text-right">${{ item.principalAmount | number:'1.2-2' }}</td>
+              <td class="p-4 text-center font-semibold">{{ item.interestRate }}%</td>
+              <td class="p-4 text-center">{{ item.tenureMonths }}</td>
+              <td class="p-4 text-right font-bold text-slate-800 dark:text-white">${{ item.emiAmount | number:'1.2-2' }}</td>
+              <td class="p-4 text-right font-bold text-red-500">${{ item.remainingBalance | number:'1.2-2' }}</td>
+              <td class="p-4 text-center">
+                <div class="inline-flex items-center gap-2">
+                  <button (click)="editLoan(item)" class="p-1.5 text-slate-400 hover:text-emerald-500 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <mat-icon class="scale-75">edit</mat-icon>
+                  </button>
+                  <button (click)="deleteLoan(item.id)" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <mat-icon class="scale-75">delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="loansList.length === 0">
+              <td colspan="7" class="p-8 text-center text-slate-400">No loan accounts registered. Save an active debt above to track EMI obligations.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMI Calculator Simulator Card -->
+    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm transition-all duration-200">
+      <h3 class="text-slate-800 dark:text-white font-bold text-base mb-6 flex items-center gap-2">
+        <mat-icon class="text-emerald-500">calculate</mat-icon> EMI Calculator
+      </h3>
+      
+      <form [formGroup]="calculatorForm" class="space-y-4">
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Principal Amount ($)</label>
+          <input type="number" formControlName="p"
+                 class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-750 text-slate-850 dark:text-white rounded-xl outline-none">
+        </div>
+
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Annual Interest Rate (%)</label>
+          <input type="number" step="0.01" formControlName="r"
+                 class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-750 text-slate-850 dark:text-white rounded-xl outline-none">
+        </div>
+
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Tenure (Months)</label>
+          <input type="number" formControlName="n"
+                 class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-750 text-slate-850 dark:text-white rounded-xl outline-none">
+        </div>
+
+        <!-- Output Result Panel -->
+        <div class="mt-6 p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl flex flex-col items-center justify-center">
+          <p class="text-xs text-slate-400 uppercase tracking-widest font-bold">Estimated Monthly EMI</p>
+          <p class="text-3xl font-extrabold text-emerald-500 tracking-tight mt-1.5">${{ calculatedEmi | number:'1.2-2' }}</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
